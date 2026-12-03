@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ТинВорк — Первая работа и подработка с 14 лет</title>
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Подключение шрифта Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Плавные переходы и кастомный скроллбар */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-700 flex flex-col min-h-screen">
+
+    <!-- Всплывающее уведомление (Toast) вместо стандартного alert() -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Шапка сайта (Navbar) -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
+            <!-- Логотип -->
+            <a href="#" onclick="switchRole('teen'); return false;" class="flex items-center gap-2.5 group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white font-extrabold text-xl shadow-md shadow-indigo-200 group-hover:scale-105 transition-transform">
+                    TW
+                </div>
+                <div>
+                    <span class="font-extrabold text-xl tracking-tight text-slate-900">Тин<span class="text-indigo-600">Ворк</span></span>
+                    <span class="hidden sm:inline-block ml-1.5 text-[11px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">14+</span>
+                </div>
+            </a>
+
+            <!-- Переключатель ролей: Подросток / Работодатель -->
+            <div class="bg-slate-100 p-1 rounded-xl flex items-center border border-slate-200/60">
+                <button id="btn-role-teen" onclick="switchRole('teen')" class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-600 shadow-sm">
+                    Я ищу работу
+                </button>
+                <button id="btn-role-employer" onclick="switchRole('employer')" class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                    Я работодатель
+                </button>
+            </div>
+
+            <!-- Кнопка Мои отклики и Избранное -->
+            <button onclick="openMyActivityModal()" class="relative flex items-center gap-2 bg-slate-50 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 border border-slate-200 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors">
+                <svg class="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
+                </svg>
+                <span class="hidden md:inline">Мои отклики</span>
+                <span id="activity-badge" class="bg-indigo-600 text-white text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ОСНОВНОЙ КОНТЕНТ -->
+    <main class="flex-grow">
+
+        <!-- ========================================== -->
+        <!-- РЕЖИМ 1: ПОИСК РАБОТЫ ДЛЯ ПОДРОСТКОВ (TEEN) -->
+        <!-- ========================================== -->
+        <div id="view-teen" class="animate-fade-in">
+            <!-- Hero-секция -->
+            <section class="bg-gradient-to-b from-indigo-50/90 via-white to-slate-50 pt-8 pb-6 sm:pt-12 sm:pb-10 border-b border-slate-200/60">
+                <div class="max-w-6xl mx-auto px-4 sm:px-6">
+                    <div class="max-w-3xl">
+                        <div class="inline-flex items-center gap-2 bg-white border border-indigo-100 shadow-sm px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-indigo-700 mb-4">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                            Проверенные вакансии • Без опыта • Официально и безопасно
+                        </div>
+                        <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight mb-4">
+                            Первая работа без опыта — <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-violet-600">уже с 14 лет!</span>
+                        </h1>
+                        <p class="text-slate-600 text-base sm:text-lg mb-7 leading-relaxed">
+                            Подработка после школы, на выходных или удалённо из дома. Накопи на мечту, получи первый опыт и зарабатывай честно.
+                        </p>
+                    </div>
+
+                    <!-- Панель поиска и фильтров -->
+                    <div class="bg-white p-3 sm:p-4 rounded-2xl shadow-lg shadow-slate-200/50 border border-slate-200/80">
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                            <!-- Поиск по ключевому слову -->
+                            <div class="md:col-span-5 relative">
+                                <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                </svg>
+                                <input type="text" id="search-input" oninput="filterJobs()" placeholder="Должность, например: бариста, курьер, SMM..." class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+                            </div>
+
+                            <!-- Выбор города / формата -->
+                            <div class="md:col-span-3 relative">
+                                <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                </svg>
+                                <select id="city-filter" onchange="filterJobs()" class="w-full pl-11 pr-8 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white appearance-none cursor-pointer">
+                                    <option value="all">Все города и удалёнка</option>
+                                    <option value="Удалённо">🌍 Удалённо (из дома)</option>
+                                    <option value="Алматы">Алматы</option>
+                                    <option value="Астана">Астана</option>
+                                    <option value="Шымкент">Шымкент</option>
+                                    <option value="Караганда">Караганда</option>
+                                </select>
+                            </div>
+
+                            <!-- Возрастной фильтр -->
+                            <div class="md:col-span-4 flex items-center bg-slate-50 p-1 rounded-xl border border-slate-200">
+                                <button type="button" onclick="setAgeFilter('all')" id="age-btn-all" class="flex-1 py-2 px-2 rounded-lg text-xs font-semibold bg-white text-indigo-600 shadow-sm transition-all">
+                                    Любой возраст
+                                </button>
+                                <button type="button" onclick="setAgeFilter('14')" id="age-btn-14" class="flex-1 py-2 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                                    14–15 лет
+                                </button>
+                                <button type="button" onclick="setAgeFilter('16')" id="age-btn-16" class="flex-1 py-2 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                                    16–17 лет
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Категории (Pills) -->
+                        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-3 mt-3 border-t border-slate-100" id="category-pills">
+                            <!-- Генерируются через JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Список вакансий -->
+            <section class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+                        Актуальные вакансии <span id="jobs-count" class="text-indigo-600 font-extrabold ml-1">0</span>
+                    </h2>
+                    <div class="text-xs sm:text-sm text-slate-500 flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-emerald-500" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                        </svg>
+                        Все работодатели проходят модерацию
+                    </div>
+                </div>
+
+                <!-- Сетка карточек вакансий -->
+                <div id="jobs-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <!-- Карточки рендерятся через JS -->
+                </div>
+
+                <!-- Пустое состояние, если ничего не найдено -->
+                <div id="empty-jobs-state" class="hidden text-center py-16 bg-white rounded-3xl border border-slate-200/80">
+                    <div class="w-16 h-16 bg-indigo-50 text-indigo-500 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">
+                        🔍
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900 mb-1">По таким параметрам вакансий пока нет</h3>
+                    <p class="text-slate-500 text-sm mb-5">Попробуй выбрать другой город, категорию или сбросить фильтры.</p>
+                    <button onclick="resetFilters()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl transition-colors">
+                        Сбросить все фильтры
+                    </button>
+                </div>
+            </section>
+
+            <!-- Блок безопасности и советов для подростков и родителей -->
+            <section class="max-w-6xl mx-auto px-4 sm:px-6 pb-14">
+                <div class="bg-gradient-to-br from-slate-900 to-indigo-950 rounded-3xl p-6 sm:p-10 text-white shadow-xl">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+                        <div>
+                            <span class="inline-block text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-3 py-1 rounded-full mb-3">
+                                Памятка для подростков и родителей
+                            </span>
+                            <h2 class="text-2xl sm:text-3xl font-bold">Как безопасно устроиться на работу с 14 лет?</h2>
+                        </div>
+                        <div class="text-sm text-indigo-200 max-w-sm">
+                            Мы следим, чтобы условия труда соответствовали Трудовому кодексу и защищали права несовершеннолетних.
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        <div class="bg-white/10 backdrop-blur-sm border border-white/10 rounded-2xl p-5">
+                            <div class="w-10 h-10 rounded-xl bg-indigo-500/30 flex items-center justify-center text-xl mb-3">📝</div>
+                            <h3 class="font-bold text-lg mb-2">Согласие родителей (14–15 лет)</h3>
+                            <p class="text-sm text-slate-300 leading-relaxed">
+                                С 14 лет можно официально подрабатывать в свободное от учёбы время. Для оформления договора потребуется письменное согласие одного из родителей или опекуна.
+                            </p>
+                        </div>
+
+                        <div class="bg-white/10 backdrop-blur-sm border border-white/10 rounded-2xl p-5">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-500/30 flex items-center justify-center text-xl mb-3">⏰</div>
+                            <h3 class="font-bold text-lg mb-2">Сокращённый график</h3>
+                            <p class="text-sm text-slate-300 leading-relaxed">
+                                Для подростков 14–15 лет норма — не более 24 часов в неделю (около 4 часов в день), для 16–17 лет — до 36 часов в неделю. Никаких ночных смен и тяжёлых грузов!
+                            </p>
+                        </div>
+
+                        <div class="bg-white/10 backdrop-blur-sm border border-white/10 rounded-2xl p-5">
+                            <div class="w-10 h-10 rounded-xl bg-rose-500/30 flex items-center justify-center text-xl mb-3">🛡️</div>
+                            <h3 class="font-bold text-lg mb-2">Никаких предоплат</h3>
+                            <p class="text-sm text-slate-300 leading-relaxed">
+                                Настоящий работодатель никогда не просит перевести деньги за «обучение», «форму» или «доступ к базе». Если просят оплату — сразу жалуйтесь нам!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- =============================================== -->
+        <!-- РЕЖИМ 2: КАБИНЕТ РАБОТОДАТЕЛЯ (EMPLOYER VIEW)   -->
+        <!-- =============================================== -->
+        <div id="view-employer" class="hidden animate-fade-in">
+            <section class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+                <div class="mb-8">
+                    <span class="inline-block text-xs font-bold uppercase tracking-wider bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full mb-2">
+                        Кабинет работодателя
+                    </span>
+                    <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900">Найдите энергичных помощников</h1>
+                    <p class="text-slate-600 mt-2 max-w-2xl">
+                        Разместите вакансию для подростков от 14 или 16 лет. Укажите понятные задачи, честную оплату и гибкий график — отклики придут уже сегодня.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                    <!-- Форма публикации новой вакансии -->
+                    <div class="lg:col-span-7 bg-white p-6 sm:p-8 rounded-3xl shadow-sm border border-slate-200/90">
+                        <h2 class="text-xl font-bold text-slate-900 mb-6 flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center text-base">➕</span>
+                            Новая вакансия
+                        </h2>
+
+                        <form id="post-job-form" onsubmit="handleCreateJob(event)" class="space-y-5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wide text-slate-600 mb-1.5">Название вакансии *</label>
+                                    <input type="text" id="emp-title" required placeholder="Например: Помощник бариста" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wide text-slate-600 mb-1.5">Компания / Проект *</label>
+                                    <input type="text" id="emp-company" required placeholder="Например: Кофейня «Бодрый день»" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wide text-slate-600 mb-1.5">Категория *</label>
+                                    <select id="emp-category" required class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
+                                        <option value="Онлайн / SMM">Онлайн / SMM</option>
+                                        <option value="Общепит">Общепит</option>
+                                        <option value="Курьер / Доставка">Курьер / Доставка</option>
+                                        <option value="Промоутер">Промоутер</option>
+                                        <option value="Помощь / Сервис">Помощь / Сервис</option>
+                                        <option value="Репетиторство">Репетиторство</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wide text-slate-600 mb-1.5">Возраст от *</label>
+                                    <select id="emp-age" required class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
+                                        <option value="14">С 14 лет (лёгкий труд)</option>
+                                        <option value="16">С 16 лет</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wide text-slate-600 mb-1.5">Город / Формат *</label>
+                                    <select id="emp-city" required class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
+                                        <option value="Удалённо">Удалённо</option>
+                                        <option value="Алматы">Алматы</option>
+                                        <option value="Астана">Астана</option>
+                                        <option value="Шымкент">Шымкент</option>
+                                        <option value="Караганда">Караганда</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wide text-slate-600 mb-1.5">Оплата *</label>
+                                    <input type="text" id="emp-salary" required placeholder="Например: 3 500 ₸ / смена или 65 000 ₸ / мес" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wide text-slate-600 mb-1.5">График работы *</label>
+                                    <input type="text" id="emp-schedule" required placeholder="Например: 3–4 часа после школы или Сб-Вс" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wide text-slate-600 mb-1.5">Описание задач и условия *</label>
+                                <textarea id="emp-description" rows="4" required placeholder="Опишите простыми словами, что нужно делать, какие есть бонусы (например, питание, обучение с нуля)..." class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white"></textarea>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wide text-slate-600 mb-1.5">Контакт для связи (Telegram или телефон) *</label>
+                                <input type="text" id="emp-contact" required placeholder="@hr_manager или +7 (777) 000-00-00" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
+                            </div>
+
+                            <div class="bg-emerald-50 border border-emerald-200/80 rounded-xl p-3.5 flex items-start gap-3">
+                                <input type="checkbox" id="emp-safety-check" required class="mt-1 w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500">
+                                <label for="emp-safety-check" class="text-xs text-emerald-900 leading-relaxed">
+                                    Я подтверждаю, что вакансия не требует финансовых вложений от соискателя, соответствует нормам лёгкого труда для несовершеннолетних и предполагает оформление с согласия родителей (для 14–15 лет).
+                                </label>
+                            </div>
+
+                            <button type="submit" class="w-full py-3.5 px-6 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold rounded-xl shadow-lg shadow-indigo-200 transition-all text-sm sm:text-base">
+                                Опубликовать вакансию бесплатно
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Правая колонка: Опубликованные вакансии работодателя и отклики -->
+                    <div class="lg:col-span-5 space-y-6">
+                        <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/90">
+                            <div class="flex items-center justify-between mb-4">
+                                <h2 class="text-lg font-bold text-slate-900">Ваши размещённые вакансии</h2>
+                                <span id="employer-jobs-count" class="bg-indigo-100 text-indigo-700 text-xs font-bold px-2.5 py-1 rounded-full">0</span>
+                            </div>
+                            <div id="employer-jobs-list" class="space-y-3">
+                                <!-- Список вакансий работодателя -->
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/90">
+                            <div class="flex items-center justify-between mb-4">
+                                <h2 class="text-lg font-bold text-slate-900">Поступившие отклики ребят</h2>
+                                <span id="employer-apps-count" class="bg-emerald-100 text-emerald-700 text-xs font-bold px-2.5 py-1 rounded-full">0</span>
+                            </div>
+                            <div id="employer-apps-list" class="space-y-3">
+                                <!-- Список откликов на вакансии -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Футер -->
+    <footer class="bg-white border-t border-slate-200 py-8 mt-auto">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-slate-800">ТинВорк</span>
+                <span>— Безопасный старт карьеры с 14 лет</span>
+            </div>
+            <div class="flex items-center gap-6">
+                <a href="#" onclick="switchRole('teen'); return false;" class="hover:text-indigo-600 transition-colors">Вакансии</a>
+                <a href="#" onclick="switchRole('employer'); return false;" class="hover:text-indigo-600 transition-colors">Работодателям</a>
+                <button onclick="resetDemoData()" class="text-xs text-slate-400 hover:text-rose-500 transition-colors">Сбросить демо-данные</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ============================================================ -->
+    <!-- МОДАЛЬНОЕ ОКНО: ДЕТАЛИ ВАКАНСИИ И ФОРМА ОТКЛИКА (APPLY MODAL) -->
+    <!-- ============================================================ -->
+    <div id="job-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl shadow-2xl border border-slate-100 animate-fade-in">
+            <!-- Шапка модалки -->
+            <div class="sticky top-0 bg-white/95 backdrop-blur-md px-6 py-4 border-b border-slate-100 flex items-center justify-between z-10">
+                <div class="flex items-center gap-2">
+                    <span id="modal-age-badge" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-100 text-emerald-700">14+</span>
+                    <span id="modal-category-badge" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600">Категория</span>
+                </div>
+                <button onclick="closeJobModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Тело модалки -->
+            <div class="p-6 sm:p-8">
+                <h2 id="modal-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">Название вакансии</h2>
+                <div class="flex flex-wrap items-center gap-3 text-sm text-slate-600 mb-5">
+                    <span id="modal-company" class="font-bold text-slate-800 flex items-center gap-1">
+                        Компания
+                    </span>
+                    <span class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">
+                        ✓ Проверенный работодатель
+                    </span>
+                </div>
+
+                <!-- Ключевые параметры -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+                    <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70">
+                        <div class="text-xs text-slate-500 mb-0.5">Оплата</div>
+                        <div id="modal-salary" class="font-extrabold text-emerald-600 text-base">3 500 ₸ / смена</div>
+                    </div>
+                    <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70">
+                        <div class="text-xs text-slate-500 mb-0.5">График</div>
+                        <div id="modal-schedule" class="font-bold text-slate-800 text-sm">Гибкий</div>
+                    </div>
+                    <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70">
+                        <div class="text-xs text-slate-500 mb-0.5">Локация</div>
+                        <div id="modal-city" class="font-bold text-slate-800 text-sm">Алматы</div>
+                    </div>
+                </div>
+
+                <!-- Описание -->
+                <div class="mb-6">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-2">Что предстоит делать</h3>
+                    <p id="modal-description" class="text-slate-700 text-sm sm:text-base leading-relaxed whitespace-pre-line">
+                        Описание вакансии...
+                    </p>
+                </div>
+
+                <!-- Подсказка безопасности для 14-15 лет -->
+                <div id="modal-parent-tip" class="bg-amber-50 border border-amber-200/80 rounded-2xl p-4 mb-6 flex items-start gap-3">
+                    <span class="text-xl">💡</span>
+                    <div class="text-xs sm:text-sm text-amber-900 leading-relaxed">
+                        <strong>Важно для ребят 14–15 лет:</strong> перед выходом на первую смену расскажи о вакансии родителям — для официального оформления понадобится их письменное согласие.
+                    </div>
+                </div>
+
+                <!-- Блок отклика или статус "Уже откликнулись" -->
+                <div id="modal-apply-section" class="border-t border-slate-200 pt-6">
+                    <h3 class="text-lg font-bold text-slate-900 mb-4">Откликнуться на вакансию</h3>
+                    <form id="apply-form" onsubmit="handleApplySubmit(event)" class="space-y-4">
+                        <input type="hidden" id="apply-job-id">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Твоё имя *</label>
+                                <input type="text" id="apply-name" required placeholder="Например: Амир" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Сколько тебе лет? *</label>
+                                <input type="number" id="apply-age" min="14" max="19" required placeholder="Например: 15" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Telegram или номер телефона *</label>
+                            <input type="text" id="apply-contact" required placeholder="@username или +7 (700) 123-45-67" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Пару слов о себе (почему хочешь эту работу)</label>
+                            <textarea id="apply-about" rows="2" placeholder="Учусь в 9 классе, ответственный, свободно говорю на русском и казахском, могу работать после 15:00..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white"></textarea>
+                        </div>
+                        <button type="submit" class="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-md shadow-indigo-200 transition-all text-sm sm:text-base">
+                            Отправить отклик работодателю
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Сообщение если отклик уже отправлен -->
+                <div id="modal-already-applied" class="hidden border-t border-slate-200 pt-6">
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 text-center">
+                        <div class="text-3xl mb-2">🎉</div>
+                        <h4 class="font-bold text-emerald-900 text-base mb-1">Ты уже откликнулся на эту вакансию!</h4>
+                        <p class="text-xs sm:text-sm text-emerald-700 mb-3">
+                            Работодатель получил твои контакты. Также ты можешь написать первым:
+                        </p>
+                        <div class="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-xl border border-emerald-200 text-sm font-bold text-slate-800">
+                            <span>Контакт:</span>
+                            <span id="modal-employer-contact" class="text-indigo-600 select-all">@contact</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- МОДАЛЬНОЕ ОКНО: МОИ ОТКЛИКИ И ИЗБРАННОЕ                      -->
+    <!-- ============================================================ -->
+    <div id="activity-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white w-full max-w-xl max-h-[85vh] overflow-y-auto rounded-3xl shadow-2xl border border-slate-100 animate-fade-in">
+            <div class="sticky top-0 bg-white px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h2 class="text-lg font-extrabold text-slate-900">Мои отклики и избранное</h2>
+                <button onclick="closeActivityModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6 space-y-6">
+                <div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-3">Отправленные отклики</h3>
+                    <div id="my-applications-list" class="space-y-2.5">
+                        <!-- Список откликов -->
+                    </div>
+                </div>
+                <div class="border-t border-slate-100 pt-5">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-rose-500 mb-3">Избранные вакансии ❤️</h3>
+                    <div id="my-favorites-list" class="space-y-2.5">
+                        <!-- Список избранных -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- JAVASCRIPT ЛОГИКА ПРИЛОЖЕНИЯ                                 -->
+    <!-- ============================================================ -->
+    <script>
+        // --- 1. НАЧАЛЬНЫЕ ДАННЫЕ (ДЛЯ ДЕМОНСТРАЦИИ) ---
+        const DEFAULT_JOBS = [
+            {
+                id: 'job-1',
+                title: 'Помощник бариста / Кассир-стажёр',
+                company: 'Кофейня «Mocca Kids & Teens»',
+                category: 'Общепит',
+                minAge: '14',
+                city: 'Алматы',
+                salary: '4 000 ₸ / смена',
+                schedule: '3–4 часа после школы (15:00–19:00)',
+                description: 'Ищем дружелюбного помощника в уютную кофейню рядом с парком! Обучим всему с нуля за 2 дня.\n\nОбязанности:\n• Помощь бариста в выдаче напитков и десертов\n• Поддержание чистоты в зале и за стойкой\n• Улыбка и вежливое общение с гостями\n\nБонусы: бесплатный какао и сэндвич в каждую смену, официальное оформление с согласия родителей.',
+                contact: '@mocca_hr_almaty',
+                isUserCreated: false,
+                createdAt: 'Сегодня'
+            },
+            {
+                id: 'job-2',
+                title: 'Контент-мейкер для TikTok и Reels',
+                company: 'Магазин скейтов и одежды «StreetVibe»',
+                category: 'Онлайн / SMM',
+                minAge: '14',
+                city: 'Удалённо',
+                salary: '55 000 ₸ / мес + бонусы',
+                schedule: 'Гибкий, 1–2 часа в день из дома',
+                description: 'Если ты шаришь за тренды TikTok, умеешь монтировать в CapCut и любишь уличный стиль — эта работа для тебя!\n\nЧто нужно делать:\n• Снимать 3–4 коротких вертикальных видео в неделю (можно без лица, обзор вещей или тренды)\n• Подбирать трендовую музыку и делать динамичный монтаж\n• Предлагать креативные идеи\n\nОпыт не нужен, главное — чувство стиля и телефон с нормальной камерой.',
+                contact: '@streetvibe_team',
+                isUserCreated: false,
+                createdAt: 'Сегодня'
+            },
+            {
+                id: 'job-3',
+                title: 'Пеший курьер на районе (лёгкие заказы)',
+                company: 'Экспресс-доставка «БыстроМиг»',
+                category: 'Курьер / Доставка',
+                minAge: '16',
+                city: 'Астана',
+                salary: 'до 6 500 ₸ / смена',
+                schedule: 'Свободный (выбираешь слоты по 4 часа)',
+                description: 'Доставка небольших пакетов с продуктами и канцелярией в радиусе 2 км от твоего дома. Тяжёлых сумок нет (вес до 3 кг).\n\nУсловия:\n• Ежедневные выплаты на карту\n• Выдаём яркую ветровку и термосумку\n• Можно работать только по выходным или после колледжа/школы.',
+                contact: '+7 (707) 555-14-16',
+                isUserCreated: false,
+                createdAt: 'Вчера'
+            },
+            {
+                id: 'job-4',
+                title: 'Промоутер на выходные (раздача флаеров)',
+                company: 'Киберспортивный клуб «CyberArena»',
+                category: 'Промоутер',
+                minAge: '14',
+                city: 'Шымкент',
+                salary: '1 200 ₸ / час',
+                schedule: 'Сб и Вс, с 12:00 до 16:00 (4 часа)',
+                description: 'Раздача ярких купонов на бесплатный час игры в новом компьютерном клубе возле ТРЦ.\n\nТребования:\n• Активность, пунктуальность, опрятный вид\n• Возраст от 14 лет (с письменным разрешением родителей)\n\nОплата сразу после смены наличными или на карту + 2 часа игры в клубе в подарок!',
+                contact: '@cyberarena_shym',
+                isUserCreated: false,
+                createdAt: 'Вчера'
+            },
+            {
+                id: 'job-5',
+                title: 'Помощник в пункте выдачи заказов (ПВЗ)',
+                company: 'Маркетплейс «УютМаркет»',
+                category: 'Помощь / Сервис',
+                minAge: '16',
+                city: 'Алматы',
+                salary: '4 500 ₸ / смена',
+                schedule: 'Вечерняя смена 16:00–20:00',
+                description: 'Помощь основному менеджеру в час пик: сканирование штрих-кодов, поиск посылок на стеллаже, выдача заказов покупателям.\n\nЧистый, тёплый офис с Wi-Fi, спокойная работа без стресса. Отличный вариант для старшеклассников.',
+                contact: '@uyut_pvz_hr',
+                isUserCreated: false,
+                createdAt: '2 дня назад'
+            },
+            {
+                id: 'job-6',
+                title: 'Помощник репетитора по английскому / математике',
+                company: 'Онлайн-школа «SmartStart»',
+                category: 'Репетиторство',
+                minAge: '14',
+                city: 'Удалённо',
+                salary: '40 000 ₸ / мес',
+                schedule: 'Удалённо, 4–5 часов в неделю',
+                description: 'Если ты учишься на «4» и «5» и умеешь понятно объяснять темы младшим школьникам (1–5 классы) — приходи в нашу команду!\n\nЗадачи:\n• Проверка простых домашних заданий по готовым ключам\n• Помощь ученикам 1–4 классов с базовыми упражнениями в игровом формате.',
+                contact: '@smartstart_edu',
+                isUserCreated: false,
+                createdAt: '3 дня назад'
+            }
+        ];
+
+        const CATEGORIES = [
+            'Все',
+            'Онлайн / SMM',
+            'Общепит',
+            'Курьер / Доставка',
+            'Промоутер',
+            'Помощь / Сервис',
+            'Репетиторство'
+        ];
+
+        // --- 2. СОСТОЯНИЕ ПРИЛОЖЕНИЯ (STATE + LOCALSTORAGE) ---
+        let state = {
+            role: 'teen', // 'teen' | 'employer'
+            jobs: [],
+            applications: [], // { id, jobId, jobTitle, company, name, age, contact, about, date }
+            favorites: [], // array of jobIds
+            filters: {
+                search: '',
+                city: 'all',
+                age: 'all',
+                category: 'Все'
+            }
+        };
+
+        // Загрузка данных при старте
+        function initApp() {
+            const savedJobs = localStorage.getItem('teenwork_jobs');
+            const savedApps = localStorage.getItem('teenwork_apps');
+            const savedFavs = localStorage.getItem('teenwork_favs');
+
+            state.jobs = savedJobs ? JSON.parse(savedJobs) : [...DEFAULT_JOBS];
+            state.applications = savedApps ? JSON.parse(savedApps) : [];
+            state.favorites = savedFavs ? JSON.parse(savedFavs) : [];
+
+            saveState();
+            renderCategoryPills();
+            renderJobs();
+            updateActivityBadge();
+        }
+
+        function saveState() {
+            localStorage.setItem('teenwork_jobs', JSON.stringify(state.jobs));
+            localStorage.setItem('teenwork_apps', JSON.stringify(state.applications));
+            localStorage.setItem('teenwork_favs', JSON.stringify(state.favorites));
+        }
+
+        function resetDemoData() {
+            localStorage.removeItem('teenwork_jobs');
+            localStorage.removeItem('teenwork_apps');
+            localStorage.removeItem('teenwork_favs');
+            state.jobs = [...DEFAULT_JOBS];
+            state.applications = [];
+            state.favorites = [];
+            saveState();
+            renderJobs();
+            renderEmployerDashboard();
+            updateActivityBadge();
+            showToast('Демо-данные успешно сброшены', 'info');
+        }
+
+        // --- 3. ПЕРЕКЛЮЧЕНИЕ РОЛЕЙ (ПОДРОСТОК / РАБОТОДАТЕЛЬ) ---
+        function switchRole(role) {
+            state.role = role;
+            const teenView = document.getElementById('view-teen');
+            const employerView = document.getElementById('view-employer');
+            const btnTeen = document.getElementById('btn-role-teen');
+            const btnEmployer = document.getElementById('btn-role-employer');
+
+            if (role === 'teen') {
+                teenView.classList.remove('hidden');
+                employerView.classList.add('hidden');
+                btnTeen.className = 'px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-600 shadow-sm';
+                btnEmployer.className = 'px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+                renderJobs();
+            } else {
+                teenView.classList.add('hidden');
+                employerView.classList.remove('hidden');
+                btnEmployer.className = 'px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-600 shadow-sm';
+                btnTeen.className = 'px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+                renderEmployerDashboard();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- 4. ФИЛЬТРАЦИЯ И РЕНДЕР КАРТОЧЕК ВАКАНСИЙ ---
+        function renderCategoryPills() {
+            const container = document.getElementById('category-pills');
+            container.innerHTML = CATEGORIES.map(cat => {
+                const isActive = state.filters.category === cat;
+                return `
+                    <button type="button" onclick="setCategoryFilter('${cat}')"
+                        class="whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                            isActive
+                                ? 'bg-indigo-600 text-white shadow-sm'
+                                : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70'
+                        }">
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function setCategoryFilter(cat) {
+            state.filters.category = cat;
+            renderCategoryPills();
+            filterJobs();
+        }
+
+        function setAgeFilter(age) {
+            state.filters.age = age;
+            ['all', '14', '16'].forEach(key => {
+                const btn = document.getElementById(`age-btn-${key}`);
+                if (key === age) {
+                    btn.className = 'flex-1 py-2 px-2 rounded-lg text-xs font-semibold bg-white text-indigo-600 shadow-sm transition-all';
+                } else {
+                    btn.className = 'flex-1 py-2 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+                }
+            });
+            filterJobs();
+        }
+
+        function filterJobs() {
+            state.filters.search = document.getElementById('search-input').value.trim().toLowerCase();
+            state.filters.city = document.getElementById('city-filter').value;
+            renderJobs();
+        }
+
+        function resetFilters() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('city-filter').value = 'all';
+            state.filters = { search: '', city: 'all', age: 'all', category: 'Все' };
+            setAgeFilter('all');
+            renderCategoryPills();
+            renderJobs();
+        }
+
+        function renderJobs() {
+            const grid = document.getElementById('jobs-grid');
+            const emptyState = document.getElementById('empty-jobs-state');
+            const countLabel = document.getElementById('jobs-count');
+
+            const filtered = state.jobs.filter(job => {
+                const matchesSearch = !state.filters.search ||
+                    job.title.toLowerCase().includes(state.filters.search) ||
+                    job.company.toLowerCase().includes(state.filters.search) ||
+                    job.description.toLowerCase().includes(state.filters.search);
+
+                const matchesCity = state.filters.city === 'all' || job.city === state.filters.city;
+                const matchesCategory = state.filters.category === 'Все' || job.category === state.filters.category;
+
+                // Если выбран фильтр "14-15 лет", показываем только вакансии с 14 лет.
+                // Если выбран "16-17 лет", подходят все вакансии (и 14+, и 16+).
+                const matchesAge = state.filters.age === 'all' ||
+                    (state.filters.age === '14' && job.minAge === '14') ||
+                    (state.filters.age === '16');
+
+                return matchesSearch && matchesCity && matchesCategory && matchesAge;
+            });
+
+            countLabel.textContent = filtered.length;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = filtered.map(job => {
+                const isFav = state.favorites.includes(job.id);
+                const isApplied = state.applications.some(app => app.jobId === job.id);
+                const ageBadgeColor = job.minAge === '14'
+                    ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                    : 'bg-amber-100 text-amber-800 border-amber-200';
+
+                return `
+                    <article class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm hover:shadow-xl hover:shadow-indigo-100/50 hover:-translate-y-0.5 transition-all flex flex-col justify-between group">
+                        <div>
+                            <!-- Верхние бейджи и кнопка избранного -->
+                            <div class="flex items-start justify-between gap-2 mb-3">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold border ${ageBadgeColor}">
+                                        С ${job.minAge} лет
+                                    </span>
+                                    <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600">
+                                        ${job.category}
+                                    </span>
+                                    ${job.isUserCreated ? '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-100 text-indigo-700">Новое</span>' : ''}
+                                </div>
+
+                                <button onclick="toggleFavorite('${job.id}', event)" title="В избранное"
+                                    class="p-2 rounded-xl transition-colors ${isFav ? 'bg-rose-50 text-rose-500' : 'bg-slate-50 text-slate-400 hover:text-rose-500 hover:bg-rose-50'}">
+                                    <svg class="w-5 h-5" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <!-- Заголовок и компания -->
+                            <h3 onclick="openJobModal('${job.id}')" class="text-lg font-extrabold text-slate-900 group-hover:text-indigo-600 transition-colors cursor-pointer leading-snug mb-1.5">
+                                ${escapeHtml(job.title)}
+                            </h3>
+                            <div class="text-xs font-medium text-slate-500 flex items-center gap-1.5 mb-4">
+                                <span>${escapeHtml(job.company)}</span>
+                                <span class="text-indigo-500 font-bold" title="Проверенный работодатель">✓</span>
+                            </div>
+
+                            <!-- Оплата -->
+                            <div class="text-lg font-extrabold text-emerald-600 mb-3">
+                                ${escapeHtml(job.salary)}
+                            </div>
+
+                            <!-- Детали: город и график -->
+                            <div class="space-y-1.5 text-xs text-slate-600 mb-5">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-slate-400">📍</span>
+                                    <span class="font-medium">${escapeHtml(job.city)}</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-slate-400">🕒</span>
+                                    <span class="line-clamp-1">${escapeHtml(job.schedule)}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Кнопка действия -->
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <span class="text-[11px] text-slate-400">${job.createdAt}</span>
+                            ${isApplied
+                                ? `<button onclick="openJobModal('${job.id}')" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5">
+                                     ✓ Отклик отправлен
+                                   </button>`
+                                : `<button onclick="openJobModal('${job.id}')" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm shadow-indigo-200 transition-all">
+                                     Подробнее и отклик
+                                   </button>`
+                            }
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // --- 5. МОДАЛЬНОЕ ОКНО ВАКАНСИИ И ОТКЛИКА ---
+        function openJobModal(jobId) {
+            const job = state.jobs.find(j => j.id === jobId);
+            if (!job) return;
+
+            document.getElementById('modal-age-badge').textContent = `С ${job.minAge} лет`;
+            document.getElementById('modal-category-badge').textContent = job.category;
+            document.getElementById('modal-title').textContent = job.title;
+            document.getElementById('modal-company').textContent = job.company;
+            document.getElementById('modal-salary').textContent = job.salary;
+            document.getElementById('modal-schedule').textContent = job.schedule;
+            document.getElementById('modal-city').textContent = job.city;
+            document.getElementById('modal-description').textContent = job.description;
+            document.getElementById('apply-job-id').value = job.id;
+
+            // Показывать подсказку про согласие родителей если вакансия 14+
+            const parentTip = document.getElementById('modal-parent-tip');
+            if (job.minAge === '14') {
+                parentTip.classList.remove('hidden');
+            } else {
+                parentTip.classList.add('hidden');
+            }
+
+            const alreadyApplied = state.applications.some(app => app.jobId === job.id);
+            const applySection = document.getElementById('modal-apply-section');
+            const appliedSection = document.getElementById('modal-already-applied');
+
+            if (alreadyApplied) {
+                applySection.classList.add('hidden');
+                appliedSection.classList.remove('hidden');
+                document.getElementById('modal-employer-contact').textContent = job.contact;
+            } else {
+                applySection.classList.remove('hidden');
+                appliedSection.classList.add('hidden');
+                document.getElementById('apply-form').reset();
+            }
+
+            const modal = document.getElementById('job-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeJobModal() {
+            const modal = document.getElementById('job-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleApplySubmit(event) {
+            event.preventDefault();
+            const jobId = document.getElementById('apply-job-id').value;
+            const job = state.jobs.find(j => j.id === jobId);
+            if (!job) return;
+
+            const age = parseInt(document.getElementById('apply-age').value, 10);
+            if (age < parseInt(job.minAge, 10)) {
+                showToast(`На эту вакансию принимают с ${job.minAge} лет. Посмотри вакансии с пометкой «С 14 лет»!`, 'error');
+                return;
+            }
+
+            const application = {
+                id: 'app-' + Date.now(),
+                jobId: job.id,
+                jobTitle: job.title,
+                company: job.company,
+                name: document.getElementById('apply-name').value.trim(),
+                age: age,
+                contact: document.getElementById('apply-contact').value.trim(),
+                about: document.getElementById('apply-about').value.trim(),
+                date: new Date().toLocaleDateString('ru-RU')
+            };
+
+            state.applications.unshift(application);
+            saveState();
+            updateActivityBadge();
+            renderJobs();
+
+            // Обновляем вид внутри открытой модалки
+            document.getElementById('modal-apply-section').classList.add('hidden');
+            document.getElementById('modal-already-applied').classList.remove('hidden');
+            document.getElementById('modal-employer-contact').textContent = job.contact;
+
+            showToast('Отклик успешно отправлен! Работодатель скоро свяжется с тобой.', 'success');
+        }
+
+        // --- 6. ИЗБРАННОЕ И МОИ ОТКЛИКИ ---
+        function toggleFavorite(jobId, event) {
+            if (event) event.stopPropagation();
+            const idx = state.favorites.indexOf(jobId);
+            if (idx === -1) {
+                state.favorites.push(jobId);
+                showToast('Добавлено в избранное ❤️', 'success');
+            } else {
+                state.favorites.splice(idx, 1);
+                showToast('Удалено из избранного', 'info');
+            }
+            saveState();
+            updateActivityBadge();
+            renderJobs();
+        }
+
+        function updateActivityBadge() {
+            const total = state.applications.length + state.favorites.length;
+            document.getElementById('activity-badge').textContent = total;
+        }
+
+        function openMyActivityModal() {
+            const appsList = document.getElementById('my-applications-list');
+            const favsList = document.getElementById('my-favorites-list');
+
+            if (state.applications.length === 0) {
+                appsList.innerHTML = `<p class="text-sm text-slate-400 bg-slate-50 p-4 rounded-2xl text-center">Ты ещё не откликался на вакансии.</p>`;
+            } else {
+                appsList.innerHTML = state.applications.map(app => `
+                    <div class="p-3.5 bg-emerald-50/60 border border-emerald-200/80 rounded-2xl flex items-center justify-between gap-3">
+                        <div>
+                            <div class="font-bold text-sm text-slate-900">${escapeHtml(app.jobTitle)}</div>
+                            <div class="text-xs text-slate-500">${escapeHtml(app.company)} • Отправлено ${app.date}</div>
+                        </div>
+                        <span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-lg whitespace-nowrap">✓ Отправлено</span>
+                    </div>
+                `).join('');
+            }
+
+            const favJobs = state.jobs.filter(j => state.favorites.includes(j.id));
+            if (favJobs.length === 0) {
+                favsList.innerHTML = `<p class="text-sm text-slate-400 bg-slate-50 p-4 rounded-2xl text-center">В избранном пока пусто. Нажми на сердечко в карточке вакансии!</p>`;
+            } else {
+                favsList.innerHTML = favJobs.map(job => `
+                    <div class="p-3.5 bg-slate-50 border border-slate-200/80 rounded-2xl flex items-center justify-between gap-3">
+                        <div class="cursor-pointer" onclick="closeActivityModal(); openJobModal('${job.id}')">
+                            <div class="font-bold text-sm text-slate-900 hover:text-indigo-600">${escapeHtml(job.title)}</div>
+                            <div class="text-xs text-emerald-600 font-semibold">${escapeHtml(job.salary)} • ${escapeHtml(job.city)}</div>
+                        </div>
+                        <button onclick="toggleFavorite('${job.id}'); openMyActivityModal();" class="text-xs text-rose-500 hover:underline font-semibold">Убрать</button>
+                    </div>
+                `).join('');
+            }
+
+            const modal = document.getElementById('activity-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeActivityModal() {
+            const modal = document.getElementById('activity-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // --- 7. ЛОГИКА КАБИНЕТА РАБОТОДАТЕЛЯ ---
+        function handleCreateJob(event) {
+            event.preventDefault();
+
+            const newJob = {
+                id: 'job-' + Date.now(),
+                title: document.getElementById('emp-title').value.trim(),
+                company: document.getElementById('emp-company').value.trim(),
+                category: document.getElementById('emp-category').value,
+                minAge: document.getElementById('emp-age').value,
+                city: document.getElementById('emp-city').value,
+                salary: document.getElementById('emp-salary').value.trim(),
+                schedule: document.getElementById('emp-schedule').value.trim(),
+                description: document.getElementById('emp-description').value.trim(),
+                contact: document.getElementById('emp-contact').value.trim(),
+                isUserCreated: true,
+                createdAt: 'Только что'
+            };
+
+            state.jobs.unshift(newJob);
+            saveState();
+
+            document.getElementById('post-job-form').reset();
+            renderEmployerDashboard();
+            showToast('Вакансия опубликована и уже видна подросткам в ленте!', 'success');
+        }
+
+        function deleteJob(jobId) {
+            state.jobs = state.jobs.filter(j => j.id !== jobId);
+            saveState();
+            renderEmployerDashboard();
+            showToast('Вакансия снята с публикации', 'info');
+        }
+
+        function renderEmployerDashboard() {
+            const jobsContainer = document.getElementById('employer-jobs-list');
+            const appsContainer = document.getElementById('employer-apps-list');
+
+            document.getElementById('employer-jobs-count').textContent = state.jobs.length;
+            document.getElementById('employer-apps-count').textContent = state.applications.length;
+
+            jobsContainer.innerHTML = state.jobs.map(job => `
+                <div class="p-3.5 bg-slate-50 border border-slate-200/80 rounded-2xl flex items-start justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-emerald-100 text-emerald-700">С ${job.minAge} лет</span>
+                            <span class="text-xs text-slate-400">${escapeHtml(job.city)}</span>
+                        </div>
+                        <div class="font-bold text-sm text-slate-900">${escapeHtml(job.title)}</div>
+                        <div class="text-xs text-slate-500">${escapeHtml(job.company)} • ${escapeHtml(job.salary)}</div>
+                    </div>
+                    <button onclick="deleteJob('${job.id}')" title="Удалить вакансию" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            `).join('');
+
+            if (state.applications.length === 0) {
+                appsContainer.innerHTML = `<p class="text-xs text-slate-400 bg-slate-50 p-4 rounded-2xl text-center">Пока нет новых откликов. Попробуйте откликнуться на любую вакансию во вкладке «Я ищу работу», чтобы протестировать!</p>`;
+            } else {
+                appsContainer.innerHTML = state.applications.map(app => `
+                    <div class="p-4 bg-indigo-50/50 border border-indigo-100 rounded-2xl space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-sm text-slate-900">${escapeHtml(app.name)}, ${app.age} лет</span>
+                            <span class="text-[11px] text-slate-400">${app.date}</span>
+                        </div>
+                        <div class="text-xs font-semibold text-indigo-600">На вакансию: ${escapeHtml(app.jobTitle)}</div>
+                        ${app.about ? `<p class="text-xs text-slate-600 bg-white p-2.5 rounded-xl border border-slate-100">${escapeHtml(app.about)}</p>` : ''}
+                        <div class="text-xs font-bold text-slate-800 pt-1">
+                            Связаться: <span class="text-emerald-600 select-all">${escapeHtml(app.contact)}</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // --- 8. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ---
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgColors = {
+                success: 'bg-slate-900 text-white border-emerald-500',
+                error: 'bg-rose-600 text-white border-rose-400',
+                info: 'bg-slate-800 text-white border-indigo-400'
+            };
+
+            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border-l-4 text-xs sm:text-sm font-medium max-w-xs sm:max-w-sm animate-fade-in ${bgColors[type] || bgColors.success}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 3200);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Закрытие модальных окон по клику на фон
+        document.getElementById('job-modal').addEventListener('click', function(e) {
+            if (e.target === this) closeJobModal();
+        });
+        document.getElementById('activity-modal').addEventListener('click', function(e) {
+            if (e.target === this) closeActivityModal();
+        });
+
+        // Запуск при загрузке окна
+        window.onload = initApp;
+    </script>
+</body>
+</html>
